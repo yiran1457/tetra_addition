@@ -3,11 +3,12 @@ package net.yiran.tetra_addition;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
 import se.mickelus.tetra.blocks.workbench.WorkbenchTile;
 import se.mickelus.tetra.module.schematic.UpgradeSchematic;
 
-public class WorkbenchTileCraftEvent extends Event {
+public class WorkbenchTileCraftEvent extends Event implements ICancellableEvent {
     public ItemStack targetStack;
     public ItemStack upgradedStack;
     public Player player;

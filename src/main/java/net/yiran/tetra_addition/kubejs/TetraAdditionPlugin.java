@@ -1,14 +1,13 @@
 package net.yiran.tetra_addition.kubejs;
 
-import dev.latvian.mods.kubejs.KubeJSPlugin;
-import dev.latvian.mods.kubejs.script.BindingsEvent;
+import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
+import dev.latvian.mods.kubejs.script.BindingRegistry;
 import net.yiran.tetra_addition.MyTetraUtil;
 import net.yiran.tetra_addition.WorkbenchTileCraftEvent;
-import se.mickelus.tetra.effect.ItemEffect;
 
-public class TetraAdditionPlugin extends KubeJSPlugin {
+public class TetraAdditionPlugin implements KubeJSPlugin {
     @Override
-    public void registerBindings(BindingsEvent event) {
+    public void registerBindings(BindingRegistry event) {
         event.add("MyTetraUtil", MyTetraUtil.instance);
         event.add("$WorkbenchTileCraftEvent", WorkbenchTileCraftEvent.class);
     }
