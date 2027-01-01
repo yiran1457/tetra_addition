@@ -3,11 +3,11 @@ package net.yiran.tetra_addition;
 import dev.latvian.mods.kubejs.typings.Info;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.yiran.tetra_addition.util.IConfigSchematic;
 import net.yiran.tetra_addition.util.ISchematicRegistry;
 import org.jetbrains.annotations.NotNull;
 import se.mickelus.tetra.module.SchematicRegistry;
+import se.mickelus.tetra.module.data.ModularData;
 import se.mickelus.tetra.module.schematic.ConfigSchematic;
 import se.mickelus.tetra.module.schematic.OutcomeDefinition;
 import se.mickelus.tetra.module.schematic.SchematicDefinition;
@@ -31,11 +31,11 @@ public class MyTetraUtil {
     }
 
     public String getModuleKey(@NotNull ItemStack itemStack, String slot) {
-        return itemStack.getOrCreateTag().getString(slot);
+        return ModularData.get(itemStack).module(slot);
     }
 
     public String getModuleMaterial(@NotNull ItemStack itemStack, String slot) {
-        return itemStack.getOrCreateTag().getString(getModuleKey(itemStack, slot) + "_material").split("/")[1];
+        return ModularData.get(itemStack).variant(slot).split("/")[1];
     }
 
     public int getMaterialCount(@NotNull ItemStack itemStack, String slot) {

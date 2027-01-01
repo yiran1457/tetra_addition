@@ -1,26 +1,16 @@
 package net.yiran.tetra_addition.mixins;
 
-import net.minecraft.network.chat.Component;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.common.NeoForge;
 import net.yiran.tetra_addition.WorkbenchTileCraftEvent;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import se.mickelus.tetra.blocks.workbench.WorkbenchTile;
-import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.schematic.UpgradeSchematic;
-
-import java.util.Map;
 
 @Mixin(value = WorkbenchTile.class,remap = false)
 public class WorkbenchTileMixin {
@@ -30,24 +20,18 @@ public class WorkbenchTileMixin {
     @Shadow
     private UpgradeSchematic currentSchematic;
 
-    @Shadow @Final private LazyOptional<ItemStackHandler> handler;
-
-    @Inject(
-            at = @At(value = "INVOKE", target = "Lse/mickelus/tetra/blocks/workbench/WorkbenchTile;clearSchematic()V"),
+    @ModifyArg(
+            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/items/ItemStackHandler;setStackInSlot(ILnet/minecraft/world/item/ItemStack;)V", ordinal = 1),
             method = "craft",
             remap = false,
-            locals = LocalCapture.CAPTURE_FAILHARD
+            index = 1
     )
-    public void craft(
-            Player player,
-            CallbackInfo ci,
-            ItemStack targetStack,
+    public ItemStack craft(
             ItemStack upgradedStack,
-            IModularItem item,
-            BlockState blockState,
-            Map<ToolAction, Integer> availableTools,
-            ItemStack[] materials,
-            ItemStack[] materialsAltered
+            @Local(argsOnly = true) Player player,
+            @Local(ordinal = 0) ItemStack targetStack,
+            @Local(ordinal = 0) ItemStack[] materials,
+            @Local(ordinal = 1) ItemStack[] materialsAltered
     ) {
         var event = new WorkbenchTileCraftEvent(
                 targetStack,
@@ -59,10 +43,8 @@ public class WorkbenchTileMixin {
                 currentSchematic,
                 currentSlot
         );
-        MinecraftForge.EVENT_BUS.post(event);
+        NeoForge.EVENT_BUS.post(event);
 
-        this.handler.ifPresent((handler) -> {
-            handler.setStackInSlot(0, event.getUpgradedStack());
-        });
+        return event.isCanceled() ? upgradedStack : event.getUpgradedStack();
     }
 }
